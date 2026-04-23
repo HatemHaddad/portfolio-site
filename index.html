@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TQQQ / AGG Live Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo-group">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <rect width="36" height="36" rx="8" fill="url(#lg)"/>
+          <path d="M8 24 L14 16 L20 20 L28 10" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="14" cy="16" r="2" fill="#fff"/>
+          <circle cx="20" cy="20" r="2" fill="#60efb4"/>
+          <circle cx="28" cy="10" r="2" fill="#60efb4"/>
+          <defs>
+            <linearGradient id="lg" x1="0" y1="0" x2="36" y2="36">
+              <stop offset="0%" stop-color="#1e1b4b"/>
+              <stop offset="100%" stop-color="#0d1117"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div>
+          <span class="logo-title">Live Portfolio</span>
+          <span class="logo-sub">TQQQ &amp; AGG Tracker</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="live-badge" id="last-updated">Loading…</span>
+        <button class="theme-toggle" data-theme-toggle aria-label="Toggle theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="loading-state" id="loading-state">
+      <div class="spinner"></div>
+      <p>Loading portfolio data…</p>
+    </div>
+    <div class="error-state hidden" id="error-state">
+      <p id="error-msg">Could not load data.</p>
+    </div>
+    <div class="dashboard hidden" id="dashboard">
+      <section class="section-hero">
+        <div class="container">
+          <div class="hero-label">Total Portfolio Value</div>
+          <div class="hero-value" id="hero-total-val">—</div>
+          <div class="hero-sub-row">
+            <span class="hero-return" id="hero-total-return">—</span>
+            <span class="hero-profit" id="hero-total-profit">—</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">TQQQ Value</span>
+              <span class="kpi-value" id="kpi-tqqq-val">—</span>
+              <span class="kpi-sub" id="kpi-tqqq-alloc">—</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">AGG Value</span>
+              <span class="kpi-value" id="kpi-agg-val">—</span>
+              <span class="kpi-sub" id="kpi-agg-alloc">—</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Sharpe Ratio</span>
+              <span class="kpi-value" id="kpi-sharpe">—</span>
+              <span class="kpi-sub">1-year rolling</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Max Drawdown</span>
+              <span class="kpi-value kpi-neg" id="kpi-dd">—</span>
+              <span class="kpi-sub">Peak-to-trough</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Sortino Ratio</span>
+              <span class="kpi-value" id="kpi-sortino">—</span>
+              <span class="kpi-sub">Downside protection</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Calmar Ratio</span>
+              <span class="kpi-value" id="kpi-calmar">—</span>
+              <span class="kpi-sub">Return vs drawdown</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="section-signal">
+        <div class="container">
+          <div class="signal-card" id="signal-card">
+            <div class="signal-header">
+              <span class="signal-label">Quarter Rule — 9% Target</span>
+              <span class="signal-badge" id="signal-badge">—</span>
+            </div>
+            <div class="signal-body">
+              <div class="signal-stat"><span class="signal-stat-label">Baseline Price</span><span class="signal-stat-val" id="sig-baseline">—</span></div>
+              <div class="signal-stat"><span class="signal-stat-label">Baseline Value</span><span class="signal-stat-val" id="sig-start-val">—</span></div>
+              <div class="signal-stat"><span class="signal-stat-label">Current TQQQ Value</span><span class="signal-stat-val" id="sig-curr-val">—</span></div>
+              <div class="signal-stat"><span class="signal-stat-label">Target (9%)</span><span class="signal-stat-val" id="sig-target">—</span></div>
+              <div class="signal-stat"><span class="signal-stat-label">Quarter Performance</span><span class="signal-stat-val" id="sig-perf">—</span></div>
+              <div class="signal-stat"><span class="signal-stat-label">Gap to Target</span><span class="signal-stat-val" id="sig-gap">—</span></div>
+            </div>
+            <div class="signal-action" id="signal-action">—</div>
+          </div>
+        </div>
+      </section>
+      <section class="section-charts">
+        <div class="container">
+          <div class="charts-grid">
+            <div class="chart-card chart-wide">
+              <div class="chart-header"><div><h2 class="chart-title">Portfolio Value History</h2><p class="chart-desc">Total value across all tracked runs</p></div></div>
+              <div class="chart-wrap"><canvas id="chart-value"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-header"><div><h2 class="chart-title">Profit / Loss</h2><p class="chart-desc">Cumulative P&L per run</p></div></div>
+              <div class="chart-wrap"><canvas id="chart-pnl"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-header"><div><h2 class="chart-title">Risk Ratios Over Time</h2><p class="chart-desc">Sharpe, Sortino, Calmar</p></div></div>
+              <div class="chart-wrap"><canvas id="chart-ratios"></canvas></div>
+            </div>
+            <div class="chart-card chart-wide">
+              <div class="chart-header"><div><h2 class="chart-title">Quarter Rule Performance</h2><p class="chart-desc">TQQQ vs 9% target</p></div></div>
+              <div class="chart-wrap"><canvas id="chart-quarter"></canvas></div>
+            </div>
+            <div class="chart-card chart-wide">
+              <div class="chart-header"><div><h2 class="chart-title">Signal History</h2><p class="chart-desc">BUY / SELL / HOLD log</p></div></div>
+              <div class="table-wrap">
+                <table class="metrics-table">
+                  <thead><tr><th style="text-align:left">Date</th><th>Action</th><th>TQQQ Price</th><th>Quarter Perf</th><th>Gap</th><th>Shares</th></tr></thead>
+                  <tbody id="signal-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="section-holdings">
+        <div class="container">
+          <h2 class="section-title">Holdings Detail</h2>
+          <div class="holdings-grid">
+            <div class="holding-card tqqq-card">
+              <div class="holding-ticker">TQQQ</div>
+              <div class="holding-name">ProShares UltraPro QQQ · 3× Leveraged</div>
+              <div class="holding-stats">
+                <div class="hstat"><span class="hstat-label">Shares</span><span class="hstat-val" id="h-tqqq-shares">—</span></div>
+                <div class="hstat"><span class="hstat-label">Buy Price</span><span class="hstat-val" id="h-tqqq-buy">—</span></div>
+                <div class="hstat"><span class="hstat-label">Current Price</span><span class="hstat-val" id="h-tqqq-curr">—</span></div>
+                <div class="hstat"><span class="hstat-label">Cost Basis</span><span class="hstat-val" id="h-tqqq-cost">—</span></div>
+                <div class="hstat"><span class="hstat-label">Market Value</span><span class="hstat-val" id="h-tqqq-mktval">—</span></div>
+                <div class="hstat"><span class="hstat-label">Profit / Loss</span><span class="hstat-val" id="h-tqqq-pnl">—</span></div>
+                <div class="hstat"><span class="hstat-label">Return</span><span class="hstat-val" id="h-tqqq-ret">—</span></div>
+                <div class="hstat"><span class="hstat-label">Allocation</span><span class="hstat-val" id="h-tqqq-alloc2">—</span></div>
+              </div>
+            </div>
+            <div class="holding-card agg-card">
+              <div class="holding-ticker">AGG</div>
+              <div class="holding-name">iShares Core U.S. Aggregate Bond ETF</div>
+              <div class="holding-stats">
+                <div class="hstat"><span class="hstat-label">Shares</span><span class="hstat-val" id="h-agg-shares">—</span></div>
+                <div class="hstat"><span class="hstat-label">Buy Price</span><span class="hstat-val" id="h-agg-buy">—</span></div>
+                <div class="hstat"><span class="hstat-label">Current Price</span><span class="hstat-val" id="h-agg-curr">—</span></div>
+                <div class="hstat"><span class="hstat-label">Cost Basis</span><span class="hstat-val" id="h-agg-cost">—</span></div>
+                <div class="hstat"><span class="hstat-label">Market Value</span><span class="hstat-val" id="h-agg-mktval">—</span></div>
+                <div class="hstat"><span class="hstat-label">Profit / Loss</span><span class="hstat-val" id="h-agg-pnl">—</span></div>
+                <div class="hstat"><span class="hstat-label">Return</span><span class="hstat-val" id="h-agg-ret">—</span></div>
+                <div class="hstat"><span class="hstat-label">Allocation</span><span class="hstat-val" id="h-agg-alloc2">—</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">Auto-updated by cron job on Contabo VPS · For personal use only · Not financial advice</div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
